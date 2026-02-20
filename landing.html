@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wrapped — Your Love Story, Visualized</title>
+  <meta name="description" content="Turn your relationship memories into a cinematic, 3D scrolling experience in 60 seconds. No design skills required. One-time $9.99 unlock.">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg:        #09090F;
+      --surface:   #101018;
+      --surface-2: #15151F;
+      --border:    rgba(255,255,255,0.07);
+      --border-2:  rgba(255,255,255,0.12);
+      --rose:      #E8496B;
+      --violet:    #7C3AED;
+      --text:      #EEEEF5;
+      --muted:     #7A7A8C;
+      --faint:     #2A2A38;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Gradient text ───────────────────────────── */
+    .text-gradient {
+      background: linear-gradient(120deg, var(--rose) 0%, #A855F7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Display type ────────────────────────────── */
+    .display {
+      font-size: clamp(2.8rem, 7vw, 6.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .display-sm {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    /* ── Buttons ─────────────────────────────────── */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, var(--rose), #A855F7);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.8rem 1.75rem;
+      border: none;
+      cursor: pointer;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 20px rgba(232,73,107,0.25);
+      white-space: nowrap;
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(232,73,107,0.35);
+    }
+    .btn-primary:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 0.8rem 1.75rem;
+      border: 1px solid var(--border-2);
+      cursor: pointer;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.2);
+    }
+    .btn-ghost:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+
+    /* ── Nav ─────────────────────────────────────── */
+    .nav-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(9,9,15,0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+    .nav-wrap.scrolled { border-bottom-color: var(--border); }
+
+    .nav-link {
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-link:hover { color: var(--text); }
+    .nav-link:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; border-radius: 2px; }
+
+    /* ── Glass card ──────────────────────────────── */
+    .glass {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .glass-strong {
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      border-radius: 16px;
+    }
+
+    /* ── Orb (glow blob) ─────────────────────────── */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* ── Step number pill ────────────────────────── */
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: rgba(232,73,107,0.15);
+      border: 1px solid rgba(232,73,107,0.3);
+      color: var(--rose);
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ── Tag chip ────────────────────────────────── */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(232,73,107,0.1);
+      border: 1px solid rgba(232,73,107,0.2);
+      color: var(--rose);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 100px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* ── Globe ───────────────────────────────────── */
+    .globe {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 32%, #1b1b3a 0%, #0e0e20 45%, #06060e 100%);
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.06),
+        0 0 60px rgba(124,58,237,0.1),
+        inset 0 0 60px rgba(0,0,0,0.5);
+    }
+    .globe-lines {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(255,255,255,0.025) 29px),
+        repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(255,255,255,0.025) 29px);
+    }
+    .globe-atmosphere {
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 70% 70%, rgba(232,73,107,0.08), transparent 60%);
+    }
+    .globe-highlight {
+      position: absolute;
+      top: 10%;
+      left: 15%;
+      width: 30%;
+      height: 20%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(255,255,255,0.07), transparent);
+    }
+
+    /* ── Pin ─────────────────────────────────────── */
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+    }
+    .pin-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rose);
+      position: relative;
+      box-shadow: 0 0 8px rgba(232,73,107,0.6);
+    }
+    .pin-ring {
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(232,73,107,0.4);
+      animation: pin-pulse 2.4s ease-out infinite;
+    }
+    @keyframes pin-pulse {
+      0%   { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(3); opacity: 0; }
+    }
+    .pin:nth-child(2) .pin-ring { animation-delay: 0.9s; }
+    .pin:nth-child(3) .pin-ring { animation-delay: 1.8s; }
+
+    /* ── Photo strips ────────────────────────────── */
+    .photo-strip {
+      display: flex;
+      gap: 0.75rem;
+      overflow: hidden;
+    }
+    .photo-card {
+      flex-shrink: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    /* ── Feature card ────────────────────────────── */
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+    }
+    .feature-card:hover {
+      border-color: rgba(232,73,107,0.25);
+      background: var(--surface-2);
+      transform: translateY(-3px);
+    }
+
+    /* ── Testimonial ─────────────────────────────── */
+    .testi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: border-color 0.2s ease;
+    }
+    .testi-card:hover { border-color: var(--border-2); }
+
+    /* ── Stars ───────────────────────────────────── */
+    .stars { color: #F59E0B; letter-spacing: 0.05em; }
+
+    /* ── Pricing card ────────────────────────────── */
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .price-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(232,73,107,0.05) 0%, rgba(124,58,237,0.05) 100%);
+      pointer-events: none;
+    }
+
+    /* ── FAQ ─────────────────────────────────────── */
+    .faq-btn {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.4rem 0;
+      transition: color 0.15s ease;
+      gap: 1rem;
+    }
+    .faq-btn:hover { color: rgba(255,255,255,0.7); }
+    .faq-btn:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; border-radius: 2px; }
+
+    .faq-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--faint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.2s ease, transform 0.3s ease;
+      color: var(--muted);
+    }
+    .faq-btn[aria-expanded="true"] .faq-icon {
+      border-color: var(--rose);
+      color: var(--rose);
+      transform: rotate(45deg);
+    }
+
+    .faq-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    .faq-body.open { max-height: 200px; }
+
+    /* ── Input mockup ────────────────────────────── */
+    .cursor-pulse {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--rose);
+      vertical-align: text-bottom;
+      border-radius: 1px;
+      animation: cursor-blink 1.1s step-end infinite;
+      margin-left: 1px;
+    }
+    @keyframes cursor-blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ── Divider ─────────────────────────────────── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+
+    /* ── Floating label ──────────────────────────── */
+    .coord-tag {
+      background: rgba(9,9,15,0.9);
+      border: 1px solid var(--border-2);
+      border-radius: 8px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      padding: 0.35rem 0.65rem;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+
+    /* ── Scroll cue ──────────────────────────────── */
+    .scroll-cue { animation: bob 2.5s ease-in-out infinite; }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(6px); }
+    }
+
+    /* ── Trust bar ───────────────────────────────── */
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* ── Reduced motion ──────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, .scroll-cue, .cursor-pulse, .pin-ring { animation: none !important; transition: none !important; }
+    }
+
+    /* ── Selection ───────────────────────────────── */
+    ::selection { background: rgba(232,73,107,0.3); color: #fff; }
+
+    /* ── Focus normalize ─────────────────────────── */
+    :focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; border-radius: 4px; }
+
+    /* ══════════════════════════════════════════════
+       ANIMATED PREVIEW CARD
+    ══════════════════════════════════════════════ */
+
+    .preview-card {
+      background: var(--surface);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.09);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.03),
+        0 32px 80px rgba(0,0,0,0.65),
+        0 0 120px rgba(232,73,107,0.08);
+    }
+
+    .preview-chrome {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(255,255,255,0.02);
+    }
+
+    /* State container */
+    .preview-states {
+      position: relative;
+      height: 380px;
+      overflow: hidden;
+    }
+
+    .prev-state {
+      position: absolute;
+      inset: 0;
+      padding: 1.5rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      pointer-events: none;
+    }
+    .prev-state.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Progress dots */
+    .preview-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+    .prev-dot {
+      height: 3px;
+      border-radius: 100px;
+      background: var(--faint);
+      transition: background 0.3s ease, width 0.3s ease;
+      width: 18px;
+      cursor: pointer;
+    }
+    .prev-dot.active {
+      background: var(--rose);
+      width: 28px;
+    }
+
+    /* ── State 1: Scan & extract ─────────────── */
+    @keyframes scan {
+      0%   { top: -10%; opacity: 0; }
+      8%   { opacity: 1; }
+      92%  { opacity: 0.7; }
+      100% { top: 108%; opacity: 0; }
+    }
+    .scan-beam {
+      position: absolute;
+      left: 0; right: 0;
+      height: 36px;
+      background: linear-gradient(transparent, rgba(232,73,107,0.12), transparent);
+      animation: scan 2s ease-in-out 0.2s forwards;
+      pointer-events: none;
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(7px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .ext-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      opacity: 0;
+      animation: fade-up 0.4s ease forwards;
+    }
+    .ext-row:nth-child(1) { animation-delay: 0.5s; }
+    .ext-row:nth-child(2) { animation-delay: 1s;   }
+    .ext-row:nth-child(3) { animation-delay: 1.5s; }
+    .ext-row:nth-child(4) { animation-delay: 2s;   }
+
+    @keyframes type-in {
+      from { max-width: 0; }
+      to   { max-width: 100%; }
+    }
+    .typed-caption {
+      overflow: hidden;
+      white-space: nowrap;
+      animation: type-in 1.2s steps(38, end) 2.5s forwards;
+      max-width: 0;
+      display: inline-block;
+    }
+
+    /* ── State 2: Chapter card ───────────────── */
+    .chapter-bg {
+      background: linear-gradient(145deg, #140826 0%, #0d1630 55%, #060610 100%);
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.05);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .chapter-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 80% 20%, rgba(168,85,247,0.08), transparent 60%);
+      pointer-events: none;
+    }
+
+    .mini-globe {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #1b1b3a, #0a0a18 50%, #040408 100%);
+      border: 1px solid rgba(255,255,255,0.07);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .mini-globe-grid {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 10px, rgba(255,255,255,0.04) 11px),
+        repeating-linear-gradient(90deg, transparent, transparent 10px, rgba(255,255,255,0.04) 11px);
+    }
+    .mini-globe-glow {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 70% 70%, rgba(232,73,107,0.14), transparent 60%);
+    }
+    .mini-pin {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: var(--rose);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 6px rgba(232,73,107,0.7);
+    }
+    .mini-pin::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid rgba(232,73,107,0.4);
+      animation: pin-pulse 2.2s ease-out infinite;
+    }
+    .mini-pin:nth-child(2)::after { animation-delay: 1.1s; }
+
+    .mini-photo-strip {
+      display: flex;
+      gap: 0.4rem;
+    }
+    .mini-photo {
+      flex: 1;
+      height: 50px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    /* ── State 3: Stats ──────────────────────── */
+    .stat-big {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.875rem 1rem;
+    }
+    @keyframes bar-grow {
+      from { width: 0; }
+      to   { width: 73%; }
+    }
+    .tl-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--rose), #A855F7);
+      animation: bar-grow 1.8s cubic-bezier(0.4,0,0.2,1) 0.4s both;
+    }
+    .share-ready {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(74,222,128,0.08);
+      border: 1px solid rgba(74,222,128,0.18);
+      border-radius: 100px;
+      padding: 0.4rem 1rem;
+      font-size: 0.75rem;
+      color: #4ade80;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     NAV
+══════════════════════════════════════ -->
+<div class="nav-wrap" id="nav" role="banner">
+  <div class="max-w-6xl mx-auto px-6 flex items-center justify-between h-16">
+
+    <a href="#" aria-label="Wrapped home" style="text-decoration:none;">
+      <span style="font-size:1.1rem; font-weight:700; letter-spacing:-0.03em; color:var(--text);">
+        Wrapped<span class="text-gradient">.</span>
+      </span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-8" aria-label="Site navigation">
+      <a href="#how" class="nav-link">How it works</a>
+      <a href="#pricing" class="nav-link">Pricing</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+    </nav>
+
+    <a href="#start" class="btn-primary" style="padding: 0.55rem 1.25rem; font-size:0.85rem;">
+      Start free
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section
+  aria-labelledby="hero-h1"
+  style="padding: 10rem 1.5rem 6rem; position: relative; overflow: hidden; min-height: 100vh; display: flex; align-items: center;"
+>
+  <!-- Background orbs -->
+  <div class="orb" style="width:600px;height:600px;background:radial-gradient(circle,rgba(232,73,107,0.12),transparent);top:-100px;left:-150px;" aria-hidden="true"></div>
+  <div class="orb" style="width:500px;height:500px;background:radial-gradient(circle,rgba(124,58,237,0.1),transparent);bottom:-80px;right:-120px;" aria-hidden="true"></div>
+
+  <div class="max-w-6xl mx-auto w-full">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+      <!-- Left: copy -->
+      <div>
+        <div class="chip mb-8" aria-label="Occasion types">
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="var(--rose)" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>
+          For Valentine's Day, Anniversaries & Birthdays
+        </div>
+
+        <h1 id="hero-h1" class="display mb-6">
+          Your love story,<br>
+          <span class="text-gradient">visualized.</span>
+        </h1>
+
+        <p style="font-size:1.1rem; line-height:1.75; color:var(--muted); max-width:42ch; margin-bottom:2.5rem;">
+          Turn a paragraph of memories into a cinematic, 3D scrolling experience — in under 60 seconds. No design skills, no account, no shipping delays.
+        </p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-bottom:2rem;">
+          <a href="#start" class="btn-primary">
+            Create yours — it's free
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#how" class="btn-ghost">See how it works</a>
+        </div>
+
+        <!-- Trust signals -->
+        <div style="display:flex; flex-wrap:wrap; gap:1.25rem;">
+          <div class="trust-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Payments via Stripe
+          </div>
+          <div class="trust-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Ready in 60 seconds
+          </div>
+          <div class="trust-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            No account required
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: animated product preview -->
+      <div aria-hidden="true">
+        <div class="preview-card">
+
+          <!-- Gradient accent bar -->
+          <div style="height:2px;background:linear-gradient(90deg,transparent 0%,var(--rose) 35%,#A855F7 65%,transparent 100%);"></div>
+
+          <!-- Browser chrome -->
+          <div class="preview-chrome">
+            <div style="display:flex;gap:0.32rem;">
+              <div style="width:10px;height:10px;border-radius:50%;background:#3a3a4a;"></div>
+              <div style="width:10px;height:10px;border-radius:50%;background:#3a3a4a;"></div>
+              <div style="width:10px;height:10px;border-radius:50%;background:#3a3a4a;"></div>
+            </div>
+            <div style="flex:1;text-align:center;font-size:0.68rem;color:var(--muted);">wrapped.io/sarah-and-jake</div>
+            <div style="display:flex;align-items:center;gap:0.3rem;background:rgba(232,73,107,0.1);border:1px solid rgba(232,73,107,0.2);border-radius:100px;padding:0.18rem 0.55rem;font-size:0.6rem;color:var(--rose);font-weight:700;letter-spacing:0.05em;">
+              <div style="width:4px;height:4px;border-radius:50%;background:var(--rose);animation:cursor-blink 1.2s ease infinite;"></div>
+              LIVE
+            </div>
+          </div>
+
+          <!-- States -->
+          <div class="preview-states">
+
+            <!-- ── State 1: AI Parsing ── -->
+            <div class="prev-state active" id="pv1">
+              <!-- Raw text with scan beam -->
+              <div style="position:relative;overflow:hidden;border-radius:10px;padding:0.85rem 1rem;background:rgba(255,255,255,0.02);border:1px solid var(--border);margin-bottom:1.1rem;">
+                <p style="font-size:0.74rem;line-height:1.65;color:rgba(238,238,245,0.28);font-style:italic;margin:0;">"We met in Chicago in 2019, our first date was at Lou Malnati's, we did long distance for 8 months, then he surprised me with a trip to Lisbon..."</p>
+                <div class="scan-beam"></div>
+              </div>
+              <!-- Extracted list -->
+              <div style="font-size:0.65rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.09em;margin-bottom:0.6rem;">Extracted</div>
+              <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem;">
+                <div class="ext-row">
+                  <div style="width:5px;height:5px;border-radius:50%;background:var(--rose);flex-shrink:0;box-shadow:0 0 5px rgba(232,73,107,0.6);"></div>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2.5" style="flex-shrink:0;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span style="color:var(--text);font-size:0.76rem;">Chicago, Illinois</span>
+                  <span style="color:var(--faint);font-size:0.7rem;margin-left:auto;">41.88°N</span>
+                </div>
+                <div class="ext-row">
+                  <div style="width:5px;height:5px;border-radius:50%;background:#A855F7;flex-shrink:0;box-shadow:0 0 5px rgba(168,85,247,0.6);"></div>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#A855F7" stroke-width="2.5" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span style="color:var(--text);font-size:0.76rem;">June 14, 2019</span>
+                  <span style="color:var(--faint);font-size:0.7rem;margin-left:auto;">Day 1</span>
+                </div>
+                <div class="ext-row">
+                  <div style="width:5px;height:5px;border-radius:50%;background:var(--rose);flex-shrink:0;box-shadow:0 0 5px rgba(232,73,107,0.6);"></div>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2.5" style="flex-shrink:0;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span style="color:var(--text);font-size:0.76rem;">Lisbon, Portugal</span>
+                  <span style="color:var(--faint);font-size:0.7rem;margin-left:auto;">38.71°N</span>
+                </div>
+                <div class="ext-row" style="color:var(--muted);">
+                  <div style="width:5px;height:5px;border-radius:50%;background:#A855F7;flex-shrink:0;animation:cursor-blink 1.1s step-end infinite;"></div>
+                  <span style="font-size:0.74rem;">Writing captions&hellip;</span>
+                  <span class="cursor-pulse" style="margin-left:2px;"></span>
+                </div>
+              </div>
+              <!-- Caption preview with typewriter -->
+              <div style="padding:0.7rem 0.875rem;background:rgba(232,73,107,0.06);border:1px solid rgba(232,73,107,0.15);border-radius:8px;font-size:0.8rem;font-style:italic;line-height:1.5;overflow:hidden;white-space:nowrap;">
+                <span class="typed-caption" style="color:rgba(238,238,245,0.8);">"The deep-dish that started everything."</span>
+              </div>
+            </div>
+
+            <!-- ── State 2: Chapter View ── -->
+            <div class="prev-state" id="pv2" style="padding:1rem;">
+              <div class="chapter-bg">
+                <!-- Chapter label -->
+                <div style="font-size:0.6rem;font-weight:700;letter-spacing:0.22em;color:rgba(232,73,107,0.65);text-transform:uppercase;margin-bottom:0.6rem;">Chapter 01</div>
+                <!-- Title -->
+                <div style="font-size:1.5rem;font-weight:700;letter-spacing:-0.025em;line-height:1.1;margin-bottom:0.2rem;">Where It<br>All Began</div>
+                <div style="font-size:0.72rem;color:rgba(255,255,255,0.32);margin-bottom:1rem;">Chicago, Illinois &middot; June 2019</div>
+                <!-- Globe + caption row -->
+                <div style="display:flex;align-items:flex-start;gap:0.875rem;margin-bottom:1rem;flex:1;">
+                  <div class="mini-globe">
+                    <div class="mini-globe-grid"></div>
+                    <div class="mini-globe-glow"></div>
+                    <div class="mini-pin" style="top:40%;left:42%;"></div>
+                    <div class="mini-pin" style="top:52%;left:56%;"></div>
+                  </div>
+                  <div style="flex:1;">
+                    <p style="font-size:0.8rem;line-height:1.6;font-style:italic;color:rgba(255,255,255,0.6);margin:0 0 0.625rem;">"The deep-dish that started everything. Neither of us wanted the night to end."</p>
+                    <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                      <div style="background:rgba(232,73,107,0.12);border:1px solid rgba(232,73,107,0.2);border-radius:4px;padding:0.18rem 0.5rem;font-size:0.62rem;color:var(--rose);">Chicago</div>
+                      <div style="background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.2);border-radius:4px;padding:0.18rem 0.5rem;font-size:0.62rem;color:#A78BFA;">Jun 2019</div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Mini photo strip -->
+                <div class="mini-photo-strip">
+                  <div class="mini-photo" style="background:linear-gradient(145deg,#1c1c38,#2a1040);">
+                    <div style="position:absolute;bottom:0;left:0;right:0;padding:0.25rem;background:linear-gradient(transparent,rgba(0,0,0,0.8));font-size:0.5rem;color:rgba(255,255,255,0.4);">First night</div>
+                  </div>
+                  <div class="mini-photo" style="background:linear-gradient(145deg,#2a1040,#0d1528);">
+                    <div style="position:absolute;bottom:0;left:0;right:0;padding:0.25rem;background:linear-gradient(transparent,rgba(0,0,0,0.8));font-size:0.5rem;color:rgba(255,255,255,0.4);">Lou Malnati's</div>
+                  </div>
+                  <div class="mini-photo" style="background:linear-gradient(145deg,#0d1528,#140826);">
+                    <div style="position:absolute;bottom:0;left:0;right:0;padding:0.25rem;background:linear-gradient(transparent,rgba(0,0,0,0.8));font-size:0.5rem;color:rgba(255,255,255,0.4);">Millennium Park</div>
+                  </div>
+                </div>
+                <!-- Scroll hint -->
+                <div style="display:flex;align-items:center;justify-content:center;gap:0.4rem;margin-top:0.875rem;color:rgba(255,255,255,0.18);font-size:0.62rem;">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                  Scroll for the next chapter
+                </div>
+              </div>
+            </div>
+
+            <!-- ── State 3: Stats ── -->
+            <div class="prev-state" id="pv3">
+              <div style="height:100%;display:flex;flex-direction:column;gap:0.875rem;">
+                <!-- Header -->
+                <div>
+                  <div style="font-size:0.62rem;font-weight:700;letter-spacing:0.14em;color:var(--muted);text-transform:uppercase;margin-bottom:0.3rem;">Your Story, Wrapped</div>
+                  <div style="font-size:1.05rem;font-weight:700;letter-spacing:-0.02em;">Together since <span class="text-gradient">June 2019</span></div>
+                </div>
+                <!-- Stats grid -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.625rem;flex:1;">
+                  <div class="stat-card">
+                    <div class="stat-big text-gradient" style="font-size:2rem;">1,847</div>
+                    <div style="font-size:0.68rem;color:var(--muted);margin-top:0.15rem;">days together</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-big" style="font-size:2rem;color:#A855F7;">12</div>
+                    <div style="font-size:0.68rem;color:var(--muted);margin-top:0.15rem;">cities visited</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-big" style="font-size:2rem;color:var(--text);">2,847</div>
+                    <div style="font-size:0.68rem;color:var(--muted);margin-top:0.15rem;">miles apart (once)</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-big text-gradient" style="font-size:2rem;">6</div>
+                    <div style="font-size:0.68rem;color:var(--muted);margin-top:0.15rem;">chapters in your story</div>
+                  </div>
+                </div>
+                <!-- Timeline bar -->
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.62rem;color:var(--muted);margin-bottom:0.35rem;">
+                    <span>Jun 2019</span><span>Today</span>
+                  </div>
+                  <div style="height:3px;border-radius:100px;background:var(--faint);overflow:hidden;">
+                    <div class="tl-fill"></div>
+                  </div>
+                </div>
+                <!-- Ready badge -->
+                <div style="display:flex;justify-content:center;">
+                  <div class="share-ready">
+                    <div style="width:6px;height:6px;border-radius:50%;background:#4ade80;"></div>
+                    Ready to share
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <!-- end .preview-states -->
+
+          <!-- Progress dots -->
+          <div class="preview-dots">
+            <div class="prev-dot active" data-idx="0"></div>
+            <div class="prev-dot" data-idx="1"></div>
+            <div class="prev-dot" data-idx="2"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll cue -->
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-top:5rem;color:var(--faint);font-size:0.8rem;">
+      <div class="scroll-cue">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      </div>
+      Scroll to learn more
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     DIVIDER
+══════════════════════════════════════ -->
+<div class="divider" aria-hidden="true"></div>
+
+
+<!-- ══════════════════════════════════════
+     HOW IT WORKS
+══════════════════════════════════════ -->
+<section id="how" style="padding:6rem 1.5rem;" aria-labelledby="how-h2">
+  <div class="max-w-6xl mx-auto">
+
+    <div style="text-align:center;margin-bottom:4rem;">
+      <div class="chip" style="margin-bottom:1rem;display:inline-flex;">How it works</div>
+      <h2 id="how-h2" class="display-sm">From memory dump to<br>shared experience</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;">
+
+      <!-- Step 1 -->
+      <article class="feature-card" style="padding:2rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;">
+          <div class="step-pill">1</div>
+          <span style="font-size:0.75rem;color:var(--muted);font-weight:500;">Upload &amp; write</span>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.75rem;letter-spacing:-0.01em;">Drop your photos and memories</h3>
+        <p style="font-size:0.875rem;line-height:1.7;color:var(--muted);">
+          Upload 5–10 photos, then type your memories in one go — messy and unstructured is fine. No forms, no login, no friction.
+        </p>
+      </article>
+
+      <!-- Step 2 -->
+      <article class="feature-card" style="padding:2rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;">
+          <div class="step-pill">2</div>
+          <span style="font-size:0.75rem;color:var(--muted);font-weight:500;">AI structures it</span>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.75rem;letter-spacing:-0.01em;">Your story becomes a timeline</h3>
+        <p style="font-size:0.875rem;line-height:1.7;color:var(--muted);">
+          Our AI extracts locations, dates, and writes personalized captions — automatically. The result looks like a design team spent hours on it.
+        </p>
+      </article>
+
+      <!-- Step 3 -->
+      <article class="feature-card" style="padding:2rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;">
+          <div class="step-pill">3</div>
+          <span style="font-size:0.75rem;color:var(--muted);font-weight:500;">Preview instantly</span>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.75rem;letter-spacing:-0.01em;">Watch it come to life</h3>
+        <p style="font-size:0.875rem;line-height:1.7;color:var(--muted);">
+          A cinematic, scrollable experience with 3D globe flyovers between your milestones. Preview the full thing — watermarked — before spending a cent.
+        </p>
+      </article>
+
+      <!-- Step 4 -->
+      <article class="feature-card" style="padding:2rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;">
+          <div class="step-pill">4</div>
+          <span style="font-size:0.75rem;color:var(--muted);font-weight:500;">Unlock &amp; share</span>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.75rem;letter-spacing:-0.01em;">One link. Text it to them.</h3>
+        <p style="font-size:0.875rem;line-height:1.7;color:var(--muted);">
+          Pay $9.99 once. Get a private link. Text it to your partner — they tap it in any browser, no app required. Works beautifully on every device.
+        </p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     GLOBE / EXPERIENCE PREVIEW
+══════════════════════════════════════ -->
+<div class="divider" aria-hidden="true"></div>
+
+<section style="padding:6rem 1.5rem;overflow:hidden;" aria-labelledby="preview-h2">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+      <!-- Globe visual -->
+      <div style="position:relative;display:flex;justify-content:center;" aria-label="3D globe map showing relationship milestone locations" role="img">
+        <div style="max-width:380px;width:100%;position:relative;">
+          <div class="globe">
+            <div class="globe-lines" aria-hidden="true"></div>
+            <div class="globe-atmosphere" aria-hidden="true"></div>
+            <div class="globe-highlight" aria-hidden="true"></div>
+
+            <!-- Pins -->
+            <div class="pin" style="top:38%;left:40%;">
+              <div class="pin-dot"><div class="pin-ring"></div></div>
+            </div>
+            <div class="pin" style="top:41%;left:53%;">
+              <div class="pin-dot"><div class="pin-ring"></div></div>
+            </div>
+            <div class="pin" style="top:44%;left:22%;">
+              <div class="pin-dot"><div class="pin-ring"></div></div>
+            </div>
+
+            <!-- Arcs -->
+            <svg style="position:absolute;inset:0;" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <path d="M 40 38 Q 47 28 53 41" stroke="rgba(232,73,107,0.3)" stroke-width="0.4" stroke-dasharray="1.5 2"/>
+              <path d="M 53 41 Q 38 26 22 44" stroke="rgba(168,85,247,0.25)" stroke-width="0.4" stroke-dasharray="1.5 2"/>
+            </svg>
+
+            <!-- Preview watermark -->
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;" aria-hidden="true">
+              <span style="font-size:0.65rem;font-weight:600;letter-spacing:0.15em;color:rgba(255,255,255,0.06);transform:rotate(-20deg);">PREVIEW</span>
+            </div>
+          </div>
+
+          <!-- Floating labels -->
+          <div class="coord-tag" style="position:absolute;top:-8px;right:-12px;" aria-hidden="true">41.88°N · 87.62°W</div>
+          <div class="coord-tag" style="position:absolute;bottom:8px;left:-20px;" aria-hidden="true">Milestone 1 of 6</div>
+        </div>
+      </div>
+
+      <!-- Copy -->
+      <div>
+        <div class="chip" style="margin-bottom:1.5rem;display:inline-flex;">The experience</div>
+        <h2 id="preview-h2" class="display-sm" style="margin-bottom:1.5rem;">A gift they'll actually remember</h2>
+        <p style="font-size:1rem;line-height:1.8;color:var(--muted);margin-bottom:2rem;">
+          As your partner scrolls, the 3D globe flies between every milestone in your relationship — your city, your first restaurant, that trip you took together. Photos fade in and out with captions you'd actually be proud of.
+        </p>
+
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+            <div style="width:20px;height:20px;border-radius:50%;background:rgba(232,73,107,0.15);border:1px solid rgba(232,73,107,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <p style="font-size:0.875rem;color:var(--muted);line-height:1.6;">Cinematic 3D globe flyovers between locations</p>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+            <div style="width:20px;height:20px;border-radius:50%;background:rgba(232,73,107,0.15);border:1px solid rgba(232,73,107,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <p style="font-size:0.875rem;color:var(--muted);line-height:1.6;">AI-written captions that sound like you, not a template</p>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+            <div style="width:20px;height:20px;border-radius:50%;background:rgba(232,73,107,0.15);border:1px solid rgba(232,73,107,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <p style="font-size:0.875rem;color:var(--muted);line-height:1.6;">Works in any browser — no app, no account for them</p>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+            <div style="width:20px;height:20px;border-radius:50%;background:rgba(232,73,107,0.15);border:1px solid rgba(232,73,107,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <p style="font-size:0.875rem;color:var(--muted);line-height:1.6;">Perfect for long-distance — delivers instantly, anywhere</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     TESTIMONIALS
+══════════════════════════════════════ -->
+<div class="divider" aria-hidden="true"></div>
+
+<section style="padding:6rem 1.5rem;background:var(--surface);" aria-labelledby="testi-h2">
+  <div class="max-w-6xl mx-auto">
+
+    <div style="text-align:center;margin-bottom:4rem;">
+      <div class="chip" style="margin-bottom:1rem;display:inline-flex;">Real reactions</div>
+      <h2 id="testi-h2" class="display-sm">People who've already sent one</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;">
+
+      <article class="testi-card" style="padding:1.75rem;">
+        <div class="stars" style="margin-bottom:0.75rem;" aria-label="5 stars">★★★★★</div>
+        <blockquote>
+          <p style="font-size:0.9rem;line-height:1.75;color:rgba(238,238,245,0.7);margin-bottom:1.25rem;">
+            "I typed out 3 years of memories on my lunch break. By dinner, my girlfriend was crying happy tears. I didn't design anything — it just looked incredible."
+          </p>
+          <footer style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--faint);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:600;flex-shrink:0;">JM</div>
+            <div>
+              <div style="font-size:0.875rem;font-weight:600;">Jake M.</div>
+              <div style="font-size:0.75rem;color:var(--muted);">Anniversary gift</div>
+            </div>
+          </footer>
+        </blockquote>
+      </article>
+
+      <article class="testi-card" style="padding:1.75rem;">
+        <div class="stars" style="margin-bottom:0.75rem;" aria-label="5 stars">★★★★★</div>
+        <blockquote>
+          <p style="font-size:0.9rem;line-height:1.75;color:rgba(238,238,245,0.7);margin-bottom:1.25rem;">
+            "Night before Valentine's Day. Procrastinated completely. Built it in 45 minutes, sent the link at midnight. She loved it more than any physical gift I've given."
+          </p>
+          <footer style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--faint);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:600;flex-shrink:0;">SR</div>
+            <div>
+              <div style="font-size:0.875rem;font-weight:600;">Sarah R.</div>
+              <div style="font-size:0.75rem;color:var(--muted);">Valentine's Day</div>
+            </div>
+          </footer>
+        </blockquote>
+      </article>
+
+      <article class="testi-card" style="padding:1.75rem;">
+        <div class="stars" style="margin-bottom:0.75rem;" aria-label="5 stars">★★★★★</div>
+        <blockquote>
+          <p style="font-size:0.9rem;line-height:1.75;color:rgba(238,238,245,0.7);margin-bottom:1.25rem;">
+            "We're long-distance. Flowers weren't an option. The 3D map of everywhere we've been together actually made him emotional. I've never seen that before."
+          </p>
+          <footer style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--faint);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:600;flex-shrink:0;">DK</div>
+            <div>
+              <div style="font-size:0.875rem;font-weight:600;">Dev K.</div>
+              <div style="font-size:0.75rem;color:var(--muted);">Long-distance gift</div>
+            </div>
+          </footer>
+        </blockquote>
+      </article>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     PRICING
+══════════════════════════════════════ -->
+<div class="divider" aria-hidden="true"></div>
+
+<section id="pricing" style="padding:6rem 1.5rem;" aria-labelledby="pricing-h2">
+  <div class="max-w-6xl mx-auto">
+
+    <div style="text-align:center;margin-bottom:4rem;">
+      <div class="chip" style="margin-bottom:1rem;display:inline-flex;">Pricing</div>
+      <h2 id="pricing-h2" class="display-sm">One price. No surprises.</h2>
+    </div>
+
+    <div style="display:flex;justify-content:center;">
+      <div class="price-card" style="max-width:480px;width:100%;padding:2.5rem;">
+
+        <!-- Price -->
+        <div style="display:flex;align-items:flex-start;gap:0.5rem;margin-bottom:0.5rem;">
+          <span style="font-size:1.25rem;font-weight:600;color:var(--muted);margin-top:0.5rem;">$</span>
+          <span style="font-size:4rem;font-weight:700;line-height:1;letter-spacing:-0.04em;">9.99</span>
+        </div>
+        <p style="color:var(--muted);font-size:0.875rem;margin-bottom:2rem;">One-time unlock fee. No subscription.</p>
+
+        <div class="divider" style="margin-bottom:2rem;" aria-hidden="true"></div>
+
+        <!-- Features -->
+        <ul style="display:flex;flex-direction:column;gap:0.875rem;margin-bottom:2rem;list-style:none;padding:0;">
+          <li style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            Preview for free — pay only to share
+          </li>
+          <li style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            Watermark permanently removed
+          </li>
+          <li style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            Unique, private shareable link
+          </li>
+          <li style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            90-day hosted delivery
+          </li>
+          <li style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            Apple Pay &amp; Google Pay accepted
+          </li>
+        </ul>
+
+        <a href="#start" class="btn-primary" style="width:100%;justify-content:center;padding:1rem;">
+          Start building for free
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+
+        <p style="text-align:center;margin-top:1rem;font-size:0.78rem;color:var(--muted);">
+          Build and preview free · Pay only to remove the watermark and share
+        </p>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     FAQ
+══════════════════════════════════════ -->
+<div class="divider" aria-hidden="true"></div>
+
+<section id="faq" style="padding:6rem 1.5rem;background:var(--surface);" aria-labelledby="faq-h2">
+  <div class="max-w-2xl mx-auto">
+
+    <div style="text-align:center;margin-bottom:3rem;">
+      <h2 id="faq-h2" class="display-sm">Questions</h2>
+    </div>
+
+    <div role="list">
+
+      <div style="border-top:1px solid var(--border);" role="listitem">
+        <button class="faq-btn" aria-expanded="false" aria-controls="faq-a1">
+          Do I need an account to get started?
+          <span class="faq-icon" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </button>
+        <div id="faq-a1" class="faq-body" role="region">
+          <p style="padding-bottom:1.5rem;font-size:0.875rem;line-height:1.75;color:var(--muted);">
+            No. You can build and preview your full experience without creating an account. You'll only need an email address to receive your shareable link after payment.
+          </p>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);" role="listitem">
+        <button class="faq-btn" aria-expanded="false" aria-controls="faq-a2">
+          How long does it actually take?
+          <span class="faq-icon" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </button>
+        <div id="faq-a2" class="faq-body" role="region">
+          <p style="padding-bottom:1.5rem;font-size:0.875rem;line-height:1.75;color:var(--muted);">
+            Most people finish in under 60 seconds: upload photos, type your memories, review the AI-generated timeline, and pay. Your link is ready the moment payment goes through.
+          </p>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);" role="listitem">
+        <button class="faq-btn" aria-expanded="false" aria-controls="faq-a3">
+          What happens to my photos after 90 days?
+          <span class="faq-icon" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </button>
+        <div id="faq-a3" class="faq-body" role="region">
+          <p style="padding-bottom:1.5rem;font-size:0.875rem;line-height:1.75;color:var(--muted);">
+            The link expires and all media is permanently deleted from our servers. We send a reminder before expiration. We recommend your partner saves anything meaningful beforehand.
+          </p>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);" role="listitem">
+        <button class="faq-btn" aria-expanded="false" aria-controls="faq-a4">
+          Does my partner need an app?
+          <span class="faq-icon" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </button>
+        <div id="faq-a4" class="faq-body" role="region">
+          <p style="padding-bottom:1.5rem;font-size:0.875rem;line-height:1.75;color:var(--muted);">
+            Nothing to download. They just tap the link you send them — it opens in any browser on iOS, Android, or desktop. No account, no signup, no friction for them.
+          </p>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);border-bottom:1px solid var(--border);" role="listitem">
+        <button class="faq-btn" aria-expanded="false" aria-controls="faq-a5">
+          What if I'm not happy with the result?
+          <span class="faq-icon" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </button>
+        <div id="faq-a5" class="faq-body" role="region">
+          <p style="padding-bottom:1.5rem;font-size:0.875rem;line-height:1.75;color:var(--muted);">
+            You see the full watermarked preview before paying a cent. Only unlock it when you're genuinely happy with how it looks. If something goes wrong after payment, reach out — we'll sort it.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     FINAL CTA
+══════════════════════════════════════ -->
+<section id="start" style="padding:7rem 1.5rem;text-align:center;position:relative;overflow:hidden;" aria-labelledby="cta-h2">
+  <div class="orb" style="width:700px;height:700px;background:radial-gradient(circle,rgba(232,73,107,0.09),transparent);top:50%;left:50%;transform:translate(-50%,-50%);" aria-hidden="true"></div>
+
+  <div style="position:relative;max-width:580px;margin:0 auto;">
+    <div class="chip" style="margin-bottom:1.5rem;display:inline-flex;">Ready to make something beautiful?</div>
+    <h2 id="cta-h2" class="display-sm" style="margin-bottom:1.25rem;">
+      Build it now.<br>
+      <span class="text-gradient">They'll love it.</span>
+    </h2>
+    <p style="font-size:1rem;line-height:1.8;color:var(--muted);margin-bottom:2.5rem;">
+      Start for free. Preview everything. Pay $9.99 only when you're ready to share the link.
+    </p>
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;">
+      <a href="#" class="btn-primary" style="padding:1rem 2.5rem;font-size:1rem;">
+        Create yours — it's free
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center;">
+        <div class="trust-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Secured by Stripe
+        </div>
+        <div class="trust-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          No account needed
+        </div>
+        <div class="trust-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Ready in 60 seconds
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer style="border-top:1px solid var(--border);padding:2.5rem 1.5rem;">
+  <div class="max-w-6xl mx-auto" style="display:flex;flex-direction:column;gap:1.5rem;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.5rem;">
+      <span style="font-size:1rem;font-weight:700;letter-spacing:-0.02em;">
+        Wrapped<span class="text-gradient">.</span>
+      </span>
+      <nav style="display:flex;gap:2rem;" aria-label="Footer navigation">
+        <a href="#" class="nav-link" style="font-size:0.8rem;">Privacy</a>
+        <a href="#" class="nav-link" style="font-size:0.8rem;">Terms</a>
+        <a href="#" class="nav-link" style="font-size:0.8rem;">Contact</a>
+      </nav>
+      <span style="font-size:0.8rem;color:var(--faint);">© 2025 Wrapped</span>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ══════════════════════════════════════
+     JS
+══════════════════════════════════════ -->
+<script>
+  // Nav border on scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  }, { passive: true });
+
+  // ── Preview card cycling ─────────────────────
+  (function () {
+    let current = 0;
+    const DELAY = 4600;
+
+    function getState(idx) {
+      return document.getElementById('pv' + (idx + 1));
+    }
+
+    function show(idx) {
+      const container = document.querySelector('.preview-states');
+      const dots      = document.querySelectorAll('.prev-dot');
+      if (!container) return;
+
+      // Deactivate current
+      const currEl = getState(current);
+      if (currEl) currEl.classList.remove('active');
+      dots[current] && dots[current].classList.remove('active');
+
+      // Clone the incoming state so CSS animations restart from scratch
+      const nextEl = getState(idx);
+      if (nextEl) {
+        const clone = nextEl.cloneNode(true);
+        nextEl.parentNode.replaceChild(clone, nextEl);
+        // Double rAF ensures the clone is painted before transition fires
+        requestAnimationFrame(() => requestAnimationFrame(() => clone.classList.add('active')));
+      }
+
+      dots[idx] && dots[idx].classList.add('active');
+      current = idx;
+    }
+
+    // Allow dot clicks to jump to any state
+    document.querySelectorAll('.prev-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        clearInterval(timer);
+        show(parseInt(dot.dataset.idx, 10));
+        timer = setInterval(() => show((current + 1) % 3), DELAY);
+      });
+    });
+
+    var timer = setInterval(() => show((current + 1) % 3), DELAY);
+  })();
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const open    = btn.getAttribute('aria-expanded') === 'true';
+      const bodyId  = btn.getAttribute('aria-controls');
+      const body    = document.getElementById(bodyId);
+
+      // Close all
+      document.querySelectorAll('.faq-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      document.querySelectorAll('.faq-body').forEach(b => b.classList.remove('open'));
+
+      if (!open) {
+        btn.setAttribute('aria-expanded', 'true');
+        body.classList.add('open');
+      }
+    });
+  });
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+
+  // Scroll reveal (respects prefers-reduced-motion)
+  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(el => {
+        if (el.isIntersecting) {
+          el.target.style.opacity = '1';
+          el.target.style.transform = 'translateY(0)';
+          obs.unobserve(el.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('article, .feature-card, .testi-card, .price-card').forEach(el => {
+      el.style.cssText += 'opacity:0;transform:translateY(20px);transition:opacity 0.55s ease,transform 0.55s ease;';
+      obs.observe(el);
+    });
+  }
+</script>
+</body>
+</html>
